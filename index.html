@@ -1,0 +1,477 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex,nofollow">
+<title>빌리지베이비 장비대장</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<style>
+:root{
+  --blue:#3182F6;--blue-600:#2272EB;--blue-50:#E8F3FF;--blue-100:#C9E2FF;
+  --gray:#8B95A1;--gray-900:#191F28;--gray-800:#333D4B;--gray-700:#4E5968;--gray-600:#6B7684;--gray-400:#B0B8C1;--gray-300:#D1D6DB;--gray-200:#E5E8EB;--gray-100:#F2F4F6;--gray-50:#F9FAFB;
+  --red:#F04452;--orange:#FA9600;--green:#02A262;
+  --sh-s:0 1px 3px rgba(0,0,0,.05);--sh-l:0 4px 16px rgba(0,0,0,.08);--sh-blue:0 2px 8px rgba(49,130,246,.25);
+  --font:'Pretendard Variable',Pretendard,'Noto Sans KR',-apple-system,BlinkMacSystemFont,sans-serif;
+}
+*{box-sizing:border-box;}
+body{margin:0;background:var(--gray-50);color:var(--gray-900);font-family:var(--font);font-size:14px;line-height:1.5;-webkit-font-smoothing:antialiased;padding-bottom:60px;}
+button{font-family:inherit;}
+.mono{font-variant-numeric:tabular-nums;}
+.wrap{max-width:1040px;margin:0 auto;padding:28px 20px 0;}
+.hidden{display:none !important;}
+
+header{display:flex;justify-content:space-between;align-items:center;gap:16px;margin-bottom:22px;flex-wrap:wrap;}
+.brand{display:flex;align-items:center;gap:12px;}
+.brand .logo{width:40px;height:40px;border-radius:50%;background:var(--blue);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:16px;box-shadow:var(--sh-blue);flex-shrink:0;}
+.brand-eyebrow{font-size:12px;color:var(--gray);font-weight:500;margin:0 0 2px;}
+h1{font-size:22px;font-weight:700;letter-spacing:-.4px;margin:0;color:var(--gray-900);}
+.who{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--gray-600);}
+.pill{height:36px;padding:0 14px;border-radius:8px;border:none;background:var(--gray-100);color:var(--gray-700);font-size:13px;font-weight:600;cursor:pointer;white-space:nowrap;transition:.12s;}
+.pill:hover{background:var(--gray-200);}
+.pill.blue{background:var(--blue);color:#fff;}
+.pill.blue:hover{background:var(--blue-600);}
+
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:22px;}
+.stat{position:relative;background:#fff;border:1px solid var(--gray-200);border-radius:12px;padding:14px 18px 14px 22px;cursor:pointer;transition:.12s;}
+.stat:hover{border-color:var(--blue-100);}
+.stat::before{content:"";position:absolute;left:0;top:14px;bottom:14px;width:3px;border-radius:2px;background:var(--gray-300);}
+.stat.c-blue::before{background:var(--blue);}.stat.c-green::before{background:var(--green);}
+.stat.c-orange::before{background:var(--orange);}.stat.c-red::before{background:var(--red);}
+.stat .label{font-size:12.5px;color:var(--gray-600);margin-bottom:4px;}
+.stat .value{font-size:20px;font-weight:700;letter-spacing:-.3px;font-variant-numeric:tabular-nums;color:var(--gray-900);}
+.stat .value.warm{color:var(--orange);}.stat .value.red{color:var(--red);}
+
+.tabs{display:flex;gap:4px;margin-bottom:18px;background:var(--gray-100);padding:4px;border-radius:12px;width:fit-content;max-width:100%;overflow-x:auto;}
+.tab{padding:0 16px;height:36px;font-size:14px;font-weight:600;color:var(--gray-600);cursor:pointer;border:none;border-radius:9px;background:none;white-space:nowrap;transition:.12s;}
+.tab:hover{color:var(--gray-900);}
+.tab.active{background:#fff;color:var(--gray-900);font-weight:700;box-shadow:var(--sh-s);}
+.tab .cnt{display:inline-flex;align-items:center;justify-content:center;min-width:18px;height:18px;padding:0 5px;margin-left:5px;border-radius:999px;background:var(--red);color:#fff;font-size:11px;font-weight:700;}
+
+.card{background:#fff;border:1px solid var(--gray-200);border-radius:16px;box-shadow:var(--sh-s);padding:24px;}
+.field{margin-bottom:16px;}
+.field label{display:block;font-size:13px;font-weight:500;color:var(--gray-700);margin-bottom:8px;}
+.field input,.field select,.field textarea{width:100%;height:48px;padding:0 14px;border:1px solid var(--gray-200);border-radius:12px;font-size:14px;font-family:inherit;background:#fff;color:var(--gray-900);}
+.field textarea{height:auto;min-height:84px;padding:12px 14px;resize:vertical;line-height:1.5;}
+.field input::placeholder,.field textarea::placeholder{color:var(--gray-400);}
+.field input:focus,.field select:focus,.field textarea:focus{outline:none;border-color:var(--blue);box-shadow:0 0 0 2px var(--blue-100);}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:0 14px;}
+.submitBtn{height:48px;background:var(--blue);color:#fff;border:none;border-radius:10px;padding:0 22px;font-size:15px;font-weight:700;cursor:pointer;width:100%;transition:.12s;}
+.submitBtn:hover{background:var(--blue-600);}
+.submitBtn:disabled{opacity:.45;cursor:not-allowed;}
+.lineBtn{height:48px;background:var(--gray-100);color:var(--gray-700);border:none;border-radius:10px;font-size:15px;font-weight:600;cursor:pointer;width:100%;}
+.lineBtn:hover{background:var(--gray-200);}
+.hint{font-size:12px;color:var(--gray);margin-top:6px;line-height:1.5;}
+.err{font-size:12.5px;color:var(--red);margin:-4px 0 10px;min-height:1px;}
+.okmsg{font-size:12.5px;color:var(--green);margin:-4px 0 10px;}
+
+.filters{display:flex;gap:8px;margin-bottom:14px;flex-wrap:wrap;align-items:center;}
+.filters select,.filters input{height:36px;padding:0 10px;border:1px solid var(--gray-200);border-radius:9px;font-size:13px;font-family:inherit;background:#fff;color:var(--gray-800);}
+.filters input{flex:1;min-width:200px;}
+.filters input:focus{outline:none;border-color:var(--blue);box-shadow:0 0 0 2px var(--blue-100);}
+
+.tbl{background:#fff;border:1px solid var(--gray-200);border-radius:16px;box-shadow:var(--sh-s);overflow-x:auto;}
+table{border-collapse:collapse;width:100%;min-width:820px;}
+th,td{padding:12px 14px;border-bottom:1px solid var(--gray-100);text-align:left;vertical-align:middle;}
+th{font-size:12px;color:var(--gray-600);font-weight:600;background:var(--gray-50);white-space:nowrap;}
+tbody tr{cursor:pointer;transition:.1s;}
+tbody tr:hover td{background:var(--blue-50);}
+tbody tr:last-child td{border-bottom:none;}
+td.sub{color:var(--gray);font-size:13px;}
+.asset{font-weight:700;color:var(--gray-800);font-variant-numeric:tabular-nums;white-space:nowrap;}
+
+.badge{display:inline-flex;align-items:center;height:24px;font-size:12px;font-weight:700;padding:0 10px;border-radius:999px;white-space:nowrap;}
+.s-사용중{color:var(--green);background:#E6F6EE;}
+.s-보관{color:var(--blue);background:var(--blue-50);}
+.s-초기화필요{color:#C27400;background:#FFF4E0;}
+.s-수리필요,.s-행방확인,.s-접수{color:var(--red);background:#FDECEC;}
+.s-처분예정,.s-처분완료{color:var(--gray-600);background:var(--gray-100);}
+.s-처리완료{color:var(--green);background:#E6F6EE;}
+.tag{display:inline-flex;align-items:center;height:20px;font-size:11px;font-weight:600;padding:0 8px;border-radius:999px;background:#FDECEC;color:var(--red);margin-left:4px;}
+
+.devs{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:12px;}
+.ticket{position:relative;background:#fff;border:1px solid var(--gray-200);border-radius:14px;padding:16px 18px;margin-bottom:12px;box-shadow:var(--sh-s);transition:.12s;}
+.devs .ticket{margin-bottom:0;}
+.ticket:hover{border-color:var(--blue-100);}
+.ticket-top{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;}
+.ticket-title{font-weight:700;font-size:15px;color:var(--gray-900);}
+.ticket-meta{font-size:12px;color:var(--gray);margin-top:3px;}
+.ticket-body{font-size:13px;color:var(--gray-700);margin-top:10px;background:var(--gray-50);border-radius:8px;padding:8px 11px;white-space:pre-wrap;}
+.ticket-reply{font-size:13px;color:var(--blue-600);margin-top:8px;background:var(--blue-50);border-radius:8px;padding:8px 11px;white-space:pre-wrap;}
+.kv{display:grid;grid-template-columns:72px 1fr;gap:6px 10px;font-size:13px;margin-top:12px;}
+.kv b{color:var(--gray);font-weight:500;}
+.kv div{color:var(--gray-800);word-break:break-all;}
+.acts{display:flex;gap:6px;flex-wrap:wrap;margin-top:14px;}
+.smBtn{height:30px;padding:0 11px;border:none;border-radius:7px;font-size:12px;font-weight:600;cursor:pointer;font-family:inherit;background:var(--gray-100);color:var(--gray-700);}
+.smBtn:hover{background:var(--gray-200);}
+.smBtn.blue{background:var(--blue);color:#fff;}
+.smBtn.blue:hover{background:var(--blue-600);}
+.delBtn{height:36px;padding:0 14px;border-radius:8px;font-size:13px;font-weight:600;cursor:pointer;background:#fff;color:var(--red);border:1px solid #f7c9c9;}
+.delBtn:hover{background:#fdecec;}
+.replyRow{display:flex;gap:6px;margin-top:10px;}
+.replyRow input{flex:1;height:34px;padding:0 12px;border:1px solid var(--gray-200);border-radius:8px;font-size:13px;font-family:inherit;}
+.replyRow input:focus{outline:none;border-color:var(--blue);box-shadow:0 0 0 2px var(--blue-100);}
+
+.empty{text-align:center;padding:54px 20px;color:var(--gray);background:#fff;border:1px solid var(--gray-200);border-radius:16px;}
+.empty .big{font-size:16px;font-weight:700;color:var(--gray-800);margin-bottom:6px;}
+.section-title{font-size:15px;font-weight:700;margin:26px 0 12px;color:var(--gray-800);}
+.section-title:first-child{margin-top:0;}
+
+.notice{background:#fff7ed;border:1px solid #ffe2bb;color:#8a5300;padding:12px 16px;border-radius:12px;font-size:13px;margin-top:16px;line-height:1.7;}
+.notice b{color:#6b4000;}
+.notice ul{margin:4px 0 0;padding-left:18px;}
+.errorBanner{background:#fdecec;border:1px solid #f7c9c9;color:#c23b42;padding:11px 15px;border-radius:12px;font-size:13px;margin-bottom:16px;}
+
+.loginCard{max-width:400px;margin:40px auto 0;}
+.loginCard h2{font-size:18px;font-weight:700;margin:0 0 6px;}
+.loginCard p.desc{font-size:13px;color:var(--gray-600);margin:0 0 18px;line-height:1.6;}
+.btns{display:flex;gap:8px;margin-top:6px;}
+.btns button{flex:1;}
+
+.ov{position:fixed;inset:0;background:rgba(25,31,40,.45);display:flex;align-items:flex-start;justify-content:center;z-index:100;padding:40px 16px;overflow-y:auto;}
+.modal{background:#fff;border-radius:16px;box-shadow:0 8px 24px rgba(0,0,0,.14);width:100%;max-width:620px;padding:24px;}
+.modal.sm{max-width:400px;}
+.modal h2{font-size:18px;font-weight:700;margin:0 0 4px;}
+.modal p.desc{font-size:13px;color:var(--gray-600);margin:0 0 16px;line-height:1.6;}
+.modal .field{margin-bottom:12px;}
+.box{background:var(--gray-50);border-radius:12px;padding:14px 16px;margin-bottom:16px;}
+.box h4{margin:0 0 4px;font-size:14px;}
+.box .field input{height:42px;}
+.foot{display:flex;justify-content:space-between;gap:8px;margin-top:8px;align-items:center;}
+.foot .right{display:flex;gap:8px;}
+.foot .right button{width:auto;padding:0 22px;}
+
+.toast{position:fixed;bottom:28px;left:50%;transform:translateX(-50%);background:var(--gray-900);color:#fff;padding:13px 22px;border-radius:999px;font-size:13.5px;font-weight:500;box-shadow:var(--sh-l);opacity:0;transition:opacity .25s;pointer-events:none;z-index:150;}
+.toast.show{opacity:1;}
+
+@media (max-width:640px){
+  .wrap{padding:20px 16px 0;}
+  .stats{grid-template-columns:1fr 1fr;}
+  .row2{grid-template-columns:1fr;}
+  h1{font-size:20px;}
+  .tabs{width:100%;}
+  .foot{flex-direction:column-reverse;align-items:stretch;}
+  .foot .right button{flex:1;}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="brand">
+      <div class="logo">빌</div>
+      <div>
+        <p class="brand-eyebrow">빌리지베이비 · 베이비빌리</p>
+        <h1>장비대장</h1>
+      </div>
+    </div>
+    <div class="who" id="who"></div>
+  </header>
+
+  <div id="loginView" class="card loginCard hidden">
+    <h2>로그인</h2>
+    <p class="desc">회사 메일(@villagebaby.kr)로 받은 인증 코드로 로그인해요.<br>로그인하면 내가 받은 노트북·휴대폰을 볼 수 있어요.</p>
+    <div id="step1">
+      <div class="field">
+        <label for="email">회사 메일</label>
+        <input id="email" placeholder="예: cy.j 또는 cy.j@villagebaby.kr" autocomplete="email">
+      </div>
+      <div class="err" id="loginErr1"></div>
+      <button class="submitBtn" id="sendBtn">인증 메일 받기</button>
+    </div>
+    <div id="step2" class="hidden">
+      <div class="field">
+        <label for="code">메일로 받은 인증 코드 또는 링크</label>
+        <input id="code" placeholder="숫자 코드 또는 복사한 링크" autocomplete="one-time-code">
+        <p class="hint">메일에 링크만 있으면 <b>누르지 말고</b>, 링크(버튼)에 마우스 오른쪽 클릭 → <b>링크 주소 복사</b> → 여기에 붙여넣으세요. 메일이 안 보이면 스팸함도 확인해주세요.</p>
+      </div>
+      <div class="err" id="loginErr2"></div>
+      <div class="btns"><button class="lineBtn" id="backBtn">메일 다시 입력</button><button class="submitBtn" id="verifyBtn">확인</button></div>
+    </div>
+  </div>
+
+  <div id="appView" class="hidden"></div>
+</div>
+<div id="modalRoot"></div>
+<div class="toast" id="toast"></div>
+
+<script>
+const SUPABASE_URL="https://giykohijkwybjvyltozo.supabase.co";
+const SUPABASE_KEY="sb_publishable_GB9f_RLPAu9q7uurv3O9-w_ZiqLwxnl";
+const DOMAIN="@villagebaby.kr";
+const STATES=["사용중","보관","초기화필요","수리필요","행방확인","처분예정","처분완료"];
+const KINDS={laptop:"노트북·PC",mobile:"모바일"};
+const REPORT_LABEL={고장:"🔧 고장 신고",반납:"📦 반납 요청",분실:"❓ 분실 신고",기타:"💬 기타 문의"};
+const sb=supabase.createClient(SUPABASE_URL,SUPABASE_KEY,{auth:{persistSession:true,detectSessionInUrl:true}});
+
+let me=null,isAdmin=false,devices=[],notes={},reports=[];
+let tab="laptop",stateFilter="",q="",repFilter="접수",staffTab="mine";
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const today=()=>new Date().toLocaleDateString("sv-SE",{timeZone:"Asia/Seoul"});
+const yymmdd=d=>d.slice(2).replace(/-/g,"/");
+const fmtTime=t=>t?new Date(t).toLocaleString("ko-KR",{timeZone:"Asia/Seoul",year:"2-digit",month:"2-digit",day:"2-digit",hour:"2-digit",minute:"2-digit"}):"";
+function toast(t){const el=$("toast");el.textContent=t;el.classList.add("show");clearTimeout(toast._t);toast._t=setTimeout(()=>el.classList.remove("show"),2200);}
+
+/* ---------- 로그인 ---------- */
+function normEmail(v){v=(v||"").trim().toLowerCase();if(v&&!v.includes("@"))v+=DOMAIN;return v;}
+$("sendBtn").onclick=async()=>{
+  const email=normEmail($("email").value);$("loginErr1").textContent="";
+  if(!email.endsWith(DOMAIN)){$("loginErr1").textContent="villagebaby.kr 회사 메일만 사용할 수 있어요.";return;}
+  $("sendBtn").disabled=true;$("sendBtn").textContent="보내는 중…";
+  const {error}=await sb.auth.signInWithOtp({email,options:{shouldCreateUser:true,emailRedirectTo:location.origin+location.pathname}});
+  $("sendBtn").disabled=false;$("sendBtn").textContent="인증 메일 받기";
+  if(error){$("loginErr1").textContent=/rate|seconds|limit/i.test(error.message)?"메일을 너무 자주 요청했어요. 잠시 뒤 다시 시도해주세요.":"메일을 보내지 못했어요: "+error.message;return;}
+  $("email").value=email;$("step1").classList.add("hidden");$("step2").classList.remove("hidden");$("code").focus();
+  toast(email+" 로 인증 메일을 보냈어요");
+};
+$("backBtn").onclick=()=>{$("step2").classList.add("hidden");$("step1").classList.remove("hidden");};
+$("verifyBtn").onclick=async()=>{
+  const v=$("code").value.trim(),email=normEmail($("email").value);$("loginErr2").textContent="";
+  let res;
+  if(/^https?:\/\//.test(v)){
+    let u;try{u=new URL(v);}catch(e){$("loginErr2").textContent="링크 전체를 복사해서 붙여넣어 주세요.";return;}
+    const th=u.searchParams.get("token")||u.searchParams.get("token_hash");
+    if(!th){$("loginErr2").textContent="링크에서 인증 정보를 찾지 못했어요.";return;}
+    res=await sb.auth.verifyOtp({token_hash:th,type:u.searchParams.get("type")||"magiclink"});
+  }else{
+    if(!/^\d{6,10}$/.test(v)){$("loginErr2").textContent="메일로 받은 숫자 코드를 입력해주세요.";return;}
+    res=await sb.auth.verifyOtp({email,token:v,type:"email"});
+  }
+  if(res.error)$("loginErr2").textContent="인증 코드가 틀렸거나 시간이 지났어요. 다시 받아주세요.";
+};
+async function logout(){await sb.auth.signOut();location.reload();}
+
+/* ---------- 시작 ---------- */
+let booted=false;
+sb.auth.onAuthStateChange((ev,session)=>{if(session&&!booted)boot(session);});
+sb.auth.getSession().then(({data})=>{if(data.session)boot(data.session);else $("loginView").classList.remove("hidden");});
+
+async function boot(session){
+  booted=true;me=session.user.email.toLowerCase();
+  if(location.hash.includes("access_token"))history.replaceState(null,"",location.pathname);
+  $("loginView").classList.add("hidden");$("appView").classList.remove("hidden");
+  $("who").innerHTML=`<span>${esc(me)}</span><button class="pill" id="logoutBtn">로그아웃</button>`;$("logoutBtn").onclick=logout;
+  if(!me.endsWith(DOMAIN)){$("appView").innerHTML='<div class="empty"><div class="big">회사 메일로만 쓸 수 있어요</div>villagebaby.kr 메일로 다시 로그인해주세요.</div>';return;}
+  const r=await sb.rpc("eq_is_admin");isAdmin=r.data===true;
+  if(isAdmin)$("who").insertAdjacentHTML("afterbegin",'<span class="badge s-보관">관리자</span>');
+  await loadAll();
+}
+async function loadAll(){
+  const d=await sb.from("eq_devices").select("*").order("kind").order("asset_no");
+  if(d.error){$("appView").innerHTML='<div class="errorBanner">장비 정보를 불러오지 못했어요: '+esc(d.error.message)+'</div>';return;}
+  devices=d.data;
+  const rp=await sb.from("eq_reports").select("*").order("created_at",{ascending:false});reports=rp.data||[];
+  if(isAdmin){const n=await sb.from("eq_device_notes").select("*");notes={};(n.data||[]).forEach(x=>notes[x.device_id]=x.memo||"");}
+  render();
+}
+function render(){isAdmin?renderAdmin():renderStaff();}
+
+/* ---------- 직원 화면 ---------- */
+function renderStaff(){
+  const mine=devices.filter(d=>(d.holder_email||"").toLowerCase()===me);
+  const myRep=reports.filter(r=>r.reporter_email.toLowerCase()===me);
+  const open=myRep.filter(r=>r.status==="접수").length;
+  let h=`<div class="tabs"><button class="tab ${staffTab==="mine"?"active":""}" data-stab="mine">내 장비 (${mine.length})</button>
+    <button class="tab ${staffTab==="rep"?"active":""}" data-stab="rep">내 신고${open?`<span class="cnt">${open}</span>`:""}</button></div>`;
+  if(staffTab==="mine"){
+    const kv=(l,v)=>`<b>${l}</b><div>${v?esc(v):'<span style="color:var(--gray-400)">-</span>'}</div>`;
+    h+=mine.length?'<div class="devs">'+mine.map(d=>`<div class="ticket">
+        <div class="ticket-top"><div><div class="ticket-title">${esc(d.brand||"")} ${esc(d.model||"")}</div>
+        <div class="ticket-meta">${esc(d.asset_no)} · ${KINDS[d.kind]}</div></div><span class="badge s-${d.state}">${d.state}</span></div>
+        <div class="kv">${kv("시리얼",d.serial)}${kv("지급일",d.given)}${kv("구성품",d.kit)}</div>
+        <div class="acts">${Object.keys(REPORT_LABEL).map(k=>`<button class="smBtn" data-report="${d.id}" data-kind="${k}">${REPORT_LABEL[k]}</button>`).join("")}</div>
+      </div>`).join("")+'</div>'
+      :`<div class="empty"><div class="big">내 이름으로 등록된 장비가 없어요</div>받은 장비가 있는데 안 보이면 재무팀 정채영님께 알려주세요.</div>`;
+  }else{
+    h+=myRep.length?myRep.map(r=>repCard(r,false)).join(""):`<div class="empty"><div class="big">남긴 신고가 없어요</div>장비에 문제가 있으면 '내 장비'에서 신고해주세요.</div>`;
+  }
+  $("appView").innerHTML=h;
+}
+function repCard(r,admin){
+  return `<div class="ticket"><div class="ticket-top"><div>
+      <div class="ticket-title">${REPORT_LABEL[r.kind]||esc(r.kind)} · ${esc(r.asset_no||"")}</div>
+      <div class="ticket-meta">${admin?esc(r.reporter_name||"")+" ("+esc(r.reporter_email)+") · ":""}${fmtTime(r.created_at)}${r.resolved_at?" · 처리 "+fmtTime(r.resolved_at):""}</div>
+    </div><span class="badge s-${r.status}">${r.status}</span></div>
+    ${r.message?`<div class="ticket-body">${esc(r.message)}</div>`:""}
+    ${r.admin_reply?`<div class="ticket-reply">↳ ${esc(r.admin_reply)}</div>`:""}
+    ${admin&&r.status==="접수"?`<div class="replyRow"><input id="reply_${r.id}" placeholder="답변(선택) — 신고한 직원에게 보여요"><button class="smBtn blue" data-resolve="${r.id}">처리완료</button>${r.device_id?`<button class="smBtn" data-edit="${r.device_id}">장비 열기</button>`:""}</div>`:""}
+  </div>`;
+}
+function openReport(id,kind){
+  const d=devices.find(x=>x.id===id);
+  modal(`<h2>${REPORT_LABEL[kind]}</h2><p class="desc">${esc(d.asset_no)} · ${esc(d.brand||"")} ${esc(d.model||"")}</p>
+    <div class="field"><label>내용</label><textarea id="repMsg" placeholder="${kind==="고장"?"어떤 증상인지 적어주세요 (예: 화면이 안 켜져요)":kind==="반납"?"반납 예정일, 반납 방법(퀵·직접 전달) 등":"자세히 적어주세요"}"></textarea></div>
+    <div class="err" id="repErr"></div>
+    <div class="btns"><button class="lineBtn" data-close>취소</button><button class="submitBtn" id="repSend">보내기</button></div>`,true);
+  $("repSend").onclick=async()=>{
+    $("repSend").disabled=true;
+    const {error}=await sb.from("eq_reports").insert({device_id:d.id,asset_no:d.asset_no,reporter_email:me,reporter_name:d.holder,kind,message:$("repMsg").value.trim()||null});
+    if(error){$("repErr").textContent="보내지 못했어요: "+error.message;$("repSend").disabled=false;return;}
+    closeModal();toast("신고를 보냈어요. 재무팀에서 확인할게요");staffTab="rep";await loadAll();
+  };
+}
+
+/* ---------- 관리자 화면 ---------- */
+function renderAdmin(){
+  const open=reports.filter(r=>r.status==="접수").length;
+  const all=devices.filter(d=>d.kind===(tab==="reports"?"laptop":tab));
+  const live=devices.filter(d=>d.state!=="처분완료");
+  const using=live.filter(d=>d.state==="사용중").length;
+  const keep=live.filter(d=>d.state==="보관").length;
+  const fix=live.filter(d=>["초기화필요","수리필요","행방확인"].includes(d.state)).length;
+  let h=`<div class="stats">
+    <div class="stat c-green" data-jump="사용중"><div class="label">사용중</div><div class="value mono">${using}대</div></div>
+    <div class="stat c-blue" data-jump="보관"><div class="label">보관 (지급 가능)</div><div class="value mono">${keep}대</div></div>
+    <div class="stat c-orange" data-jump="확인"><div class="label">수리·초기화·행방 확인</div><div class="value warm mono">${fix}대</div></div>
+    <div class="stat c-red" data-tab="reports"><div class="label">처리 대기 신고</div><div class="value ${open?"red":""} mono">${open}건</div></div></div>`;
+  h+=`<div class="tabs">${Object.entries(KINDS).map(([k,l])=>`<button class="tab ${tab===k?"active":""}" data-tab="${k}">${l} (${devices.filter(d=>d.kind===k).length})</button>`).join("")}
+    <button class="tab ${tab==="reports"?"active":""}" data-tab="reports">신고함${open?`<span class="cnt">${open}</span>`:""}</button></div>`;
+  if(tab==="reports"){
+    const list=reports.filter(r=>repFilter==="전체"||r.status===repFilter);
+    h+=`<div class="filters"><select id="repSel">${["접수","처리완료","전체"].map(s=>`<option ${repFilter===s?"selected":""}>${s}</option>`).join("")}</select></div>`;
+    h+=list.length?list.map(r=>repCard(r,true)).join(""):'<div class="empty"><div class="big">신고가 없어요</div>직원이 고장·반납·분실을 신고하면 여기에 모여요.</div>';
+    $("appView").innerHTML=h;$("repSel").onchange=e=>{repFilter=e.target.value;render();};return;
+  }
+  const cnt={};all.forEach(d=>cnt[d.state]=(cnt[d.state]||0)+1);
+  h+=`<div class="filters"><select id="stSel"><option value="">전체 상태 (${all.length})</option>
+      <option value="확인" ${stateFilter==="확인"?"selected":""}>수리·초기화·행방 확인</option>
+      ${STATES.filter(s=>cnt[s]).map(s=>`<option value="${s}" ${stateFilter===s?"selected":""}>${s} (${cnt[s]})</option>`).join("")}</select>
+      <input type="search" id="q" placeholder="이름, 메일, 자산번호, 모델, 시리얼로 검색" value="${esc(q)}">
+      <button class="pill blue" id="addBtn">+ 장비 추가</button><button class="pill" id="csvBtn">CSV 저장</button></div>`;
+  h+=`<div class="tbl"><table><thead><tr><th>자산번호</th><th>상태</th><th>사용자 / 위치</th><th>브랜드·모델</th><th>지급일</th><th>관리 메모</th></tr></thead><tbody id="tbody"></tbody></table></div>`;
+  const noMail=all.filter(d=>d.holder&&!d.holder_email&&d.state!=="처분완료");
+  const lost=all.filter(d=>d.state==="행방확인");
+  const multi={};all.filter(d=>d.holder_email&&d.state==="사용중").forEach(d=>(multi[d.holder_email]=multi[d.holder_email]||[]).push(d.asset_no));
+  const multiL=Object.entries(multi).filter(([,v])=>v.length>1);
+  const items=[];
+  if(noMail.length)items.push(`<b>메일이 비어 있어 본인이 못 보는 장비 ${noMail.length}대:</b> ${noMail.map(d=>`${esc(d.asset_no)}(${esc(d.holder)})`).join(", ")}`);
+  if(lost.length)items.push(`<b>행방 확인 ${lost.length}대:</b> ${lost.map(d=>esc(d.asset_no)).join(", ")}`);
+  if(multiL.length)items.push(`<b>한 사람이 2대 이상 사용중:</b> ${multiL.map(([e,v])=>`${esc(e.split("@")[0])} → ${v.map(esc).join(", ")}`).join(" / ")}`);
+  if(items.length)h+=`<div class="notice">⚠️ <b>확인이 필요한 곳</b><ul>${items.map(i=>`<li>${i}</li>`).join("")}</ul></div>`;
+  $("appView").innerHTML=h;renderRows();
+  $("q").oninput=e=>{q=e.target.value.trim();renderRows();};
+  $("stSel").onchange=e=>{stateFilter=e.target.value;renderRows();};
+  $("addBtn").onclick=()=>openEdit(null);
+  $("csvBtn").onclick=csv;
+}
+function filtered(){
+  let list=devices.filter(d=>d.kind===tab);
+  if(stateFilter==="확인")list=list.filter(d=>["초기화필요","수리필요","행방확인"].includes(d.state));
+  else if(stateFilter)list=list.filter(d=>d.state===stateFilter);
+  if(q){const t=q.toLowerCase();list=list.filter(d=>["asset_no","holder","holder_email","location","brand","model","serial","history","mgmt_note"].some(k=>(d[k]||"").toLowerCase().includes(t))||(notes[d.id]||"").toLowerCase().includes(t));}
+  return list;
+}
+function renderRows(){
+  const list=filtered();
+  $("tbody").innerHTML=list.length?list.map(d=>`<tr data-edit="${d.id}">
+    <td class="asset">${esc(d.asset_no)}</td><td><span class="badge s-${d.state}">${d.state}</span></td>
+    <td>${d.holder?`<b>${esc(d.holder)}</b>${d.holder_email?"":'<span class="tag" title="메일이 없어 본인이 볼 수 없어요">메일없음</span>'}`:`<span class="sub">${esc(d.location||"-")}</span>`}</td>
+    <td>${esc(d.brand||"")} <span class="sub">${esc(d.model||"")}</span></td><td class="sub mono">${esc(d.given||"")}</td>
+    <td class="sub">${esc((d.mgmt_note||"").slice(0,36))}</td></tr>`).join(""):'<tr><td colspan="6" class="sub" style="text-align:center;padding:30px">조건에 맞는 장비가 없어요.</td></tr>';
+}
+function holderOptions(){
+  const m={};devices.forEach(d=>{if(d.holder&&d.holder_email)m[d.holder]=d.holder_email;});
+  return {map:m,html:Object.keys(m).sort().map(n=>`<option value="${esc(n)}">`).join("")};
+}
+function openEdit(id){
+  const d=id?devices.find(x=>x.id===id):{kind:tab==="reports"?"laptop":tab,state:"보관",location:"사무실(여의도)"};
+  if(!d)return;
+  const f=(k,l,ph="")=>`<div class="field"><label>${l}</label><input id="f_${k}" value="${esc(d[k]||"")}" placeholder="${ph}"></div>`;
+  const ho=holderOptions();
+  modal(`<h2>${id?esc(d.asset_no):"새 장비 추가"}</h2><p class="desc">${id?`마지막 수정 ${fmtTime(d.updated_at)} ${esc(d.updated_by||"")}`:"자산번호와 모델을 넣고 저장하세요."}</p>
+    ${id&&d.holder?`<div class="box"><h4>📦 반납 받기</h4><p class="hint" style="margin:0 0 10px">${esc(d.holder)}님 사용 기록을 이력에 남기고, 사용자를 비운 뒤 '보관'으로 바꿔요.</p>
+       <div class="row2"><div class="field"><label>반납일</label><input id="r_date" type="date" value="${today()}"></div><div class="field"><label>보관 위치</label><input id="r_loc" value="사무실(여의도)"></div></div>
+       <button class="smBtn blue" id="returnBtn">반납 처리</button></div>`:""}
+    ${id&&!d.holder?`<div class="box"><h4>🎁 지급하기</h4>
+       <div class="row2"><div class="field"><label>받는 사람</label><input id="g_name" list="holderList" placeholder="이름"><datalist id="holderList">${ho.html}</datalist></div>
+       <div class="field"><label>회사 메일</label><input id="g_email" placeholder="예: cy.j@villagebaby.kr"></div></div>
+       <div class="row2"><div class="field"><label>지급일</label><input id="g_date" type="date" value="${today()}"></div></div>
+       <button class="smBtn blue" id="giveBtn">지급 처리</button></div>`:""}
+    <div class="row2">
+      <div class="field"><label>종류</label><select id="f_kind">${Object.entries(KINDS).map(([k,l])=>`<option value="${k}" ${d.kind===k?"selected":""}>${l}</option>`).join("")}</select></div>
+      ${f("asset_no","자산번호","VB-IT-100")}
+      <div class="field"><label>상태</label><select id="f_state">${STATES.map(s=>`<option ${d.state===s?"selected":""}>${s}</option>`).join("")}</select></div>
+      ${f("location","보관 위치","사용자 없을 때: 사무실(여의도) 등")}
+      ${f("holder","사용자 이름")}${f("holder_email","사용자 회사 메일","이 메일로 로그인하면 본인 장비로 보여요")}
+      ${f("bought","최초 구매일")}${f("given","지급일")}${f("dtype","분류","Laptop / PC / Mobile Phone")}${f("brand","브랜드")}
+      ${f("model","모델명")}${f("serial","시리얼")}
+    </div>
+    ${f("kit","구성품","충전기+PC 셋")}${f("mgmt_note","관리 메모 (한 줄)")}
+    <div class="field"><label>사용 이력</label><textarea id="f_history">${esc(d.history||"")}</textarea></div>
+    <div class="field"><label>🔒 관리자 전용 메모 (비밀번호 등 · 직원에게 안 보여요)</label><textarea id="f_memo">${esc(id?notes[id]||"":"")}</textarea></div>
+    <div class="err" id="editErr"></div>
+    <div class="foot"><span>${id?'<button class="delBtn" id="delBtn">삭제</button>':""}</span>
+      <span class="right"><button class="lineBtn" data-close>닫기</button><button class="submitBtn" id="saveBtn">저장</button></span></div>`);
+  const err=t=>{$("editErr").textContent=t;};
+  const val=k=>$("f_"+k).value.trim();
+  if($("g_name"))$("g_name").oninput=e=>{if(ho.map[e.target.value])$("g_email").value=ho.map[e.target.value];};
+  $("saveBtn").onclick=()=>{
+    const row={};["kind","asset_no","state","location","holder","holder_email","bought","given","dtype","brand","model","serial","kit","mgmt_note","history"].forEach(k=>row[k]=val(k)||null);
+    if(!row.asset_no)return err("자산번호를 넣어주세요.");
+    if(row.holder_email){row.holder_email=normEmail(row.holder_email);if(!row.holder_email.endsWith(DOMAIN))return err("사용자 메일은 villagebaby.kr 메일이어야 해요.");}
+    save(id,row,val("memo"),err,"저장했어요");
+  };
+  if($("returnBtn"))$("returnBtn").onclick=()=>{
+    const dt=$("r_date").value||today();
+    const hist=[d.history,`- ${d.holder}님 사용 ~${yymmdd(dt)} (반납)`].filter(Boolean).join("\n");
+    save(id,{holder:null,holder_email:null,state:"보관",location:$("r_loc").value.trim()||null,given:null,history:hist},null,err,"반납 처리했어요");
+  };
+  if($("giveBtn"))$("giveBtn").onclick=()=>{
+    const name=$("g_name").value.trim(),email=normEmail($("g_email").value),dt=$("g_date").value||today();
+    if(!name)return err("받는 사람 이름을 넣어주세요.");
+    if(!email.endsWith(DOMAIN))return err("회사 메일(villagebaby.kr)을 넣어주세요. 이 메일로 로그인해야 본인 장비가 보여요.");
+    const hist=[d.history,`- ${name}님 지급 ${yymmdd(dt)}~`].filter(Boolean).join("\n");
+    save(id,{holder:name,holder_email:email,state:"사용중",location:null,given:dt,history:hist},null,err,name+"님께 지급 처리했어요");
+  };
+  if($("delBtn"))$("delBtn").onclick=async()=>{
+    if(!confirm(d.asset_no+" 장비를 완전히 삭제할까요?\n판매·폐기한 장비는 삭제 대신 상태를 '처분완료'로 바꾸는 걸 권해요."))return;
+    const {error}=await sb.from("eq_devices").delete().eq("id",id);
+    if(error)return err("삭제 실패: "+error.message);
+    closeModal();toast("삭제했어요");await loadAll();
+  };
+}
+async function save(id,row,memo,err,okText){
+  row.updated_at=new Date().toISOString();row.updated_by=me;
+  const res=id?await sb.from("eq_devices").update(row).eq("id",id).select().single():await sb.from("eq_devices").insert(row).select().single();
+  if(res.error)return err("저장 실패: "+(/duplicate|unique/.test(res.error.message)?"같은 자산번호가 이미 있어요.":res.error.message));
+  if(memo!==null&&memo!==(notes[res.data.id]||"")){
+    const m=await sb.from("eq_device_notes").upsert({device_id:res.data.id,memo});
+    if(m.error)return err("장비는 저장됐지만 관리자 메모 저장 실패: "+m.error.message);
+  }
+  closeModal();toast(okText);await loadAll();
+}
+async function resolveReport(id){
+  const reply=($("reply_"+id)?.value||"").trim()||null;
+  const {error}=await sb.from("eq_reports").update({status:"처리완료",admin_reply:reply,resolved_at:new Date().toISOString()}).eq("id",id);
+  if(error){toast("처리 실패: "+error.message);return;}
+  toast("처리완료로 바꿨어요");await loadAll();
+}
+function csv(){
+  const cols=[["kind","종류"],["asset_no","자산번호"],["state","상태"],["holder","사용자"],["holder_email","메일"],["location","위치"],["bought","구매일"],["given","지급일"],["dtype","분류"],["brand","브랜드"],["model","모델"],["serial","시리얼"],["kit","구성품"],["mgmt_note","관리메모"],["history","사용이력"]];
+  const lines=[cols.map(c=>c[1]),...filtered().map(d=>cols.map(([k])=>k==="kind"?KINDS[d[k]]:d[k]||""))].map(r=>r.map(v=>'"'+String(v).replace(/"/g,'""')+'"').join(","));
+  const a=document.createElement("a");a.href=URL.createObjectURL(new Blob(["﻿"+lines.join("\r\n")],{type:"text/csv"}));
+  a.download=`장비목록_${KINDS[tab]}_${today()}.csv`;a.click();
+}
+
+/* ---------- 공통 ---------- */
+function modal(html,small){$("modalRoot").innerHTML=`<div class="ov" id="mbg"><div class="modal ${small?"sm":""}">${html}</div></div>`;}
+function closeModal(){$("modalRoot").innerHTML="";}
+document.addEventListener("click",e=>{
+  if(e.target.id==="mbg"||e.target.closest("[data-close]"))return closeModal();
+  const t=e.target.closest("[data-tab],[data-stab],[data-jump],[data-edit],[data-report],[data-resolve]");if(!t)return;
+  if(t.dataset.tab){tab=t.dataset.tab;stateFilter="";q="";render();}
+  else if(t.dataset.stab){staffTab=t.dataset.stab;render();}
+  else if(t.dataset.jump){if(tab==="reports")tab="laptop";stateFilter=t.dataset.jump;q="";render();}
+  else if(t.dataset.edit){closeModal();openEdit(+t.dataset.edit);}
+  else if(t.dataset.report)openReport(+t.dataset.report,t.dataset.kind);
+  else if(t.dataset.resolve)resolveReport(+t.dataset.resolve);
+});
+document.addEventListener("keydown",e=>{
+  if(e.key==="Escape")closeModal();
+  if(e.key==="Enter"&&!$("loginView").classList.contains("hidden")){(!$("step2").classList.contains("hidden")?$("verifyBtn"):$("sendBtn")).click();}
+});
+</script>
+</body>
+</html>

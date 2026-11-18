@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="robots" content="noindex,nofollow">
-<title>빌리지베이비 장비대장</title>
+<title>빌리지베이비 팀 명단</title>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 <style>
@@ -142,6 +142,19 @@ td.sub{color:var(--gray);font-size:13px;}
 .foot .right{display:flex;gap:8px;}
 .foot .right button{width:auto;padding:0 22px;}
 
+.nav{display:flex;gap:8px;margin-bottom:20px;}
+.navBtn{height:40px;padding:0 18px;border-radius:999px;border:1px solid var(--gray-200);background:#fff;color:var(--gray-700);font-size:14px;font-weight:600;cursor:pointer;transition:.12s;}
+.navBtn:hover{border-color:var(--blue-100);color:var(--gray-900);}
+.navBtn.active{background:var(--gray-900);border-color:var(--gray-900);color:#fff;}
+.bdays{display:flex;flex-wrap:wrap;align-items:center;gap:6px;background:#fff;border:1px solid var(--gray-200);border-radius:12px;padding:10px 14px;margin-bottom:14px;font-size:13px;color:var(--gray-700);}
+.bchip{display:inline-flex;align-items:center;height:26px;padding:0 10px;border-radius:999px;background:#FFF0F3;color:#C2255C;font-weight:600;font-size:12.5px;}
+.bchip.past{background:var(--gray-100);color:var(--gray-600);font-weight:500;}
+td .sub,div.sub{color:var(--gray);font-size:12px;}
+td a{color:var(--blue-600);text-decoration:none;}td a:hover{text-decoration:underline;}
+tr.meRow td{background:#FAFCFF;}
+td.nw{white-space:nowrap;}
+.kv.wide{grid-template-columns:96px 1fr;}
+.kv a{color:var(--blue-600);text-decoration:none;}
 .toast{position:fixed;bottom:28px;left:50%;transform:translateX(-50%);background:var(--gray-900);color:#fff;padding:13px 22px;border-radius:999px;font-size:13.5px;font-weight:500;box-shadow:var(--sh-l);opacity:0;transition:opacity .25s;pointer-events:none;z-index:150;}
 .toast.show{opacity:1;}
 
@@ -163,7 +176,7 @@ td.sub{color:var(--gray);font-size:13px;}
       <div class="logo">빌</div>
       <div>
         <p class="brand-eyebrow">빌리지베이비 · 베이비빌리</p>
-        <h1>장비대장</h1>
+        <h1>팀 명단 · 장비대장</h1>
       </div>
     </div>
     <div class="who" id="who"></div>
@@ -171,7 +184,7 @@ td.sub{color:var(--gray);font-size:13px;}
 
   <div id="loginView" class="card loginCard hidden">
     <h2>로그인</h2>
-    <p class="desc">회사 메일(@villagebaby.kr)로 받은 인증 코드로 로그인해요.<br>로그인하면 내가 받은 노트북·휴대폰을 볼 수 있어요.</p>
+    <p class="desc">회사 메일(@villagebaby.kr)로 받은 인증 코드로 로그인해요.<br>로그인하면 팀 명단과 내가 받은 노트북·휴대폰을 볼 수 있어요.</p>
     <div id="step1">
       <div class="field">
         <label for="email">회사 메일</label>
@@ -205,7 +218,8 @@ const KINDS={laptop:"노트북·PC",mobile:"모바일"};
 const REPORT_LABEL={고장:"🔧 고장 신고",반납:"📦 반납 요청",분실:"❓ 분실 신고",기타:"💬 기타 문의"};
 const sb=supabase.createClient(SUPABASE_URL,SUPABASE_KEY,{auth:{persistSession:true,detectSessionInUrl:true}});
 
-let me=null,isAdmin=false,devices=[],notes={},reports=[];
+let me=null,isAdmin=false,isRosterAdmin=false,devices=[],notes={},reports=[],members=[],laptops={},devErr="",rosErr="";
+let section="roster",rTeam=null,rq="";
 let tab="laptop",stateFilter="",q="",repFilter="접수",staffTab="mine";
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -254,19 +268,131 @@ async function boot(session){
   $("loginView").classList.add("hidden");$("appView").classList.remove("hidden");
   $("who").innerHTML=`<span>${esc(me)}</span><button class="pill" id="logoutBtn">로그아웃</button>`;$("logoutBtn").onclick=logout;
   if(!me.endsWith(DOMAIN)){$("appView").innerHTML='<div class="empty"><div class="big">회사 메일로만 쓸 수 있어요</div>villagebaby.kr 메일로 다시 로그인해주세요.</div>';return;}
-  const r=await sb.rpc("eq_is_admin");isAdmin=r.data===true;
-  if(isAdmin)$("who").insertAdjacentHTML("afterbegin",'<span class="badge s-보관">관리자</span>');
+  $("appView").innerHTML='<div class="nav" id="nav"></div><div id="sec"></div>';
+  const [r,r2]=await Promise.all([sb.rpc("eq_is_admin"),sb.rpc("rs_is_admin")]);
+  isAdmin=r.data===true;isRosterAdmin=r2.data===true;
+  if(isAdmin||isRosterAdmin)$("who").insertAdjacentHTML("afterbegin",'<span class="badge s-보관">관리자</span>');
   await loadAll();
 }
 async function loadAll(){
+  await Promise.all([loadRoster(),loadDevices()]);
+  render();
+}
+async function loadDevices(){
+  devErr="";
   const d=await sb.from("eq_devices").select("*").order("kind").order("asset_no");
-  if(d.error){$("appView").innerHTML='<div class="errorBanner">장비 정보를 불러오지 못했어요: '+esc(d.error.message)+'</div>';return;}
+  if(d.error){devErr=d.error.message;devices=[];return;}
   devices=d.data;
   const rp=await sb.from("eq_reports").select("*").order("created_at",{ascending:false});reports=rp.data||[];
   if(isAdmin){const n=await sb.from("eq_device_notes").select("*");notes={};(n.data||[]).forEach(x=>notes[x.device_id]=x.memo||"");}
-  render();
 }
-function render(){isAdmin?renderAdmin():renderStaff();}
+async function loadRoster(){
+  rosErr="";
+  const [m,l]=await Promise.all([sb.from("rs_members").select("*").order("sort").order("id"),sb.rpc("rs_laptops")]);
+  if(m.error){rosErr=m.error.message;members=[];return;}
+  members=m.data;laptops={};
+  (l.data||[]).forEach(x=>(laptops[x.email]=laptops[x.email]||[]).push(x.asset_no));
+}
+function render(){
+  $("nav").innerHTML=`<button class="navBtn ${section==="roster"?"active":""}" data-sec="roster">👥 팀 명단</button><button class="navBtn ${section==="equip"?"active":""}" data-sec="equip">💻 ${isAdmin?"장비대장":"내 장비"}</button>`;
+  if(section==="roster")return renderRoster();
+  if(devErr){$("sec").innerHTML='<div class="errorBanner">장비 정보를 불러오지 못했어요: '+esc(devErr)+'</div>';return;}
+  isAdmin?renderAdmin():renderStaff();
+}
+
+/* ---------- 팀 명단 ---------- */
+const MEM_FIELDS=[["name","이름"],["role","Role"],["eng_name","영문명"],["team","Team"],["mbti","MBTI"],["phone","전화"],["birthday","생일"],["email","회사 메일"],["bb_id","베이비빌리 ID"],["ios_id","iOS ID"],["claude_id","Claude ID"],["readme_url","Read Me Guide 링크"],["sort","순서"]];
+const bday=s=>{const m=/(\d{1,2})\s*월\s*(\d{1,2})/.exec(s||"");return m?[+m[1],+m[2]]:null;};
+const safeUrl=u=>/^https:\/\//i.test(u||"")?u:"";
+const telHref=p=>(p||"").replace(/[^\d+]/g,"");
+const lap=m=>(laptops[(m.email||"").toLowerCase()]||[]).join(", ");
+function renderRoster(){
+  if(rosErr){$("sec").innerHTML='<div class="errorBanner">팀 명단을 불러오지 못했어요: '+esc(rosErr)+'</div>';return;}
+  const teams=[...new Set(members.map(m=>m.team||""))];
+  const now=new Date(new Date().toLocaleString("en-US",{timeZone:"Asia/Seoul"}));
+  const mo=now.getMonth()+1;
+  const bd=members.filter(m=>bday(m.birthday)?.[0]===mo).sort((a,b)=>bday(a.birthday)[1]-bday(b.birthday)[1]);
+  const last=members.reduce((a,m)=>m.updated_at>a?m.updated_at:a,"");
+  let h="";
+  if(bd.length)h+=`<div class="bdays">🎂 <b>${mo}월 생일</b> ${bd.map(m=>{const[,d]=bday(m.birthday),past=d<now.getDate();return `<span class="bchip ${past?"past":""}">${esc(m.name)} ${mo}/${d}</span>`;}).join("")}</div>`;
+  h+=`<div class="filters"><select id="teamSel"><option value="">전체 팀 (${members.length}명)</option>${teams.map(t=>`<option value="${esc(t)}" ${rTeam===t?"selected":""}>${esc(t||"(팀 없음)")} (${members.filter(m=>(m.team||"")===t).length})</option>`).join("")}</select>
+    <input type="search" id="rq" placeholder="이름, 영문명, 역할, 메일, 전화로 검색" value="${esc(rq)}">
+    ${isRosterAdmin?'<button class="pill blue" id="addMem">+ 팀원 추가</button><button class="pill" id="memCsv">CSV 저장</button>':""}</div>`;
+  h+=`<div class="tbl"><table><thead><tr><th>이름</th><th>Role</th><th>Team</th><th>노트북</th><th>MBTI</th><th>전화</th><th>생일</th><th>회사 메일</th><th>Read Me</th></tr></thead><tbody id="mbody"></tbody></table></div>`;
+  h+=`<p class="hint" style="margin-top:10px">${last?"마지막 수정 "+fmtTime(last)+" · ":""}행을 누르면 자세히 볼 수 있어요.${isRosterAdmin?"":" 내용 수정은 정혜민·정채영·이정윤님께 요청해주세요."} 노트북은 장비대장에서 자동으로 채워져요.</p>`;
+  $("sec").innerHTML=h;renderMemRows();
+  $("teamSel").onchange=e=>{rTeam=e.target.selectedIndex?teams[e.target.selectedIndex-1]:null;renderMemRows();};
+  $("rq").oninput=e=>{rq=e.target.value.trim();renderMemRows();};
+  if($("addMem")){$("addMem").onclick=()=>openMember(null);$("memCsv").onclick=memCsv;}
+}
+function memFiltered(){
+  let l=members;
+  if(rTeam!==null)l=l.filter(m=>(m.team||"")===rTeam);
+  if(rq){const t=rq.toLowerCase();l=l.filter(m=>["name","eng_name","role","team","email","phone","mbti"].some(k=>(m[k]||"").toLowerCase().includes(t))||lap(m).toLowerCase().includes(t));}
+  return l;
+}
+function renderMemRows(){
+  const l=memFiltered();
+  $("mbody").innerHTML=l.length?l.map(m=>`<tr data-mem="${m.id}"${(m.email||"").toLowerCase()===me?' class="meRow"':""}>
+    <td class="nw"><b>${esc(m.name)}</b>${m.eng_name?`<div class="sub">${esc(m.eng_name)}</div>`:""}</td>
+    <td>${esc(m.role||"")}</td><td class="sub">${esc(m.team||"")}</td>
+    <td class="asset">${esc(lap(m))||'<span class="sub">-</span>'}</td><td class="sub">${esc(m.mbti||"")}</td>
+    <td class="mono nw">${m.phone?`<a href="tel:${telHref(m.phone)}" data-stop>${esc(m.phone)}</a>`:""}</td>
+    <td class="sub nw">${esc(m.birthday||"")}</td>
+    <td>${m.email?`<a href="mailto:${esc(m.email)}" data-stop>${esc(m.email)}</a>`:""}</td>
+    <td>${safeUrl(m.readme_url)?`<a href="${esc(m.readme_url)}" target="_blank" rel="noopener" data-stop>📄 열기</a>`:'<span class="sub">-</span>'}</td></tr>`).join("")
+    :'<tr><td colspan="9" class="sub" style="text-align:center;padding:30px">조건에 맞는 팀원이 없어요.</td></tr>';
+}
+function openMember(id){
+  const m=id?members.find(x=>x.id===id):{sort:(members.reduce((a,x)=>Math.max(a,x.sort||0),0)+1)};
+  if(!m)return;
+  if(!isRosterAdmin){
+    const kv=(l,v)=>`<b>${l}</b><div>${v||'<span style="color:var(--gray-400)">-</span>'}</div>`;
+    modal(`<h2>${esc(m.name)}</h2><p class="desc">${esc([m.role,m.team].filter(Boolean).join(" · "))}</p>
+      <div class="kv wide">${kv("영문명",esc(m.eng_name))}${kv("노트북",esc(lap(m)))}${kv("MBTI",esc(m.mbti))}
+      ${kv("전화",m.phone?`<a href="tel:${telHref(m.phone)}">${esc(m.phone)}</a>`:"")}${kv("생일",esc(m.birthday))}
+      ${kv("회사 메일",m.email?`<a href="mailto:${esc(m.email)}">${esc(m.email)}</a>`:"")}
+      ${kv("베이비빌리 ID",esc(m.bb_id))}${kv("iOS ID",esc(m.ios_id))}${kv("Claude ID",esc(m.claude_id))}
+      ${kv("Read Me",safeUrl(m.readme_url)?`<a href="${esc(m.readme_url)}" target="_blank" rel="noopener">📄 열기</a>`:"")}</div>
+      <div class="foot"><span></span><span class="right"><button class="lineBtn" data-close>닫기</button></span></div>`,true);
+    return;
+  }
+  const f=(k,l,ph="")=>`<div class="field"><label>${l}</label><input id="m_${k}" value="${esc(m[k]??"")}" placeholder="${ph}"></div>`;
+  modal(`<h2>${id?esc(m.name):"새 팀원 추가"}</h2><p class="desc">${id&&m.updated_at?`마지막 수정 ${fmtTime(m.updated_at)} ${esc(m.updated_by||"")}`:"이름과 회사 메일을 넣고 저장하세요."}</p>
+    <div class="row2">${f("name","이름")}${f("eng_name","영문명")}${f("role","Role","MD, Marketer…")}${f("team","Team","Biz Team, Brand…")}
+    ${f("phone","전화","010-0000-0000")}${f("birthday","생일","3월 11일")}${f("mbti","MBTI")}${f("email","회사 메일","예: cy.j@villagebaby.kr")}
+    ${f("bb_id","베이비빌리 ID")}${f("ios_id","iOS ID")}${f("claude_id","Claude ID")}${f("sort","순서 (작을수록 위)")}</div>
+    ${f("readme_url","Read Me Guide 링크","https://docs.google.com/…")}
+    <p class="hint" style="margin:-6px 0 12px">노트북: <b>${esc(lap(m))||"-"}</b> — 장비대장에서 지급·반납하면 자동으로 바뀌어요.</p>
+    <div class="err" id="memErr"></div>
+    <div class="foot"><span>${id?'<button class="delBtn" id="memDel">명단에서 삭제</button>':""}</span>
+      <span class="right"><button class="lineBtn" data-close>닫기</button><button class="submitBtn" id="memSave">저장</button></span></div>`);
+  const err=t=>{$("memErr").textContent=t;};
+  $("memSave").onclick=async()=>{
+    const row={};MEM_FIELDS.forEach(([k])=>row[k]=$("m_"+k).value.trim()||null);
+    if(!row.name)return err("이름을 넣어주세요.");
+    if(row.email){row.email=normEmail(row.email);if(!row.email.endsWith(DOMAIN))return err("회사 메일은 villagebaby.kr 메일이어야 해요.");}
+    if(row.readme_url&&!safeUrl(row.readme_url))return err("Read Me 링크는 https:// 로 시작해야 해요.");
+    row.sort=row.sort===null?null:+row.sort;if(row.sort!==null&&!Number.isFinite(row.sort))return err("순서는 숫자로 넣어주세요.");
+    row.updated_at=new Date().toISOString();row.updated_by=me;
+    $("memSave").disabled=true;
+    const res=id?await sb.from("rs_members").update(row).eq("id",id):await sb.from("rs_members").insert(row);
+    if(res.error){$("memSave").disabled=false;return err("저장 실패: "+res.error.message);}
+    closeModal();toast("저장했어요");await loadRoster();render();
+  };
+  if($("memDel"))$("memDel").onclick=async()=>{
+    if(!confirm(m.name+"님을 팀 명단에서 삭제할까요?\n(장비대장 기록은 그대로 남아요)"))return;
+    const {error}=await sb.from("rs_members").delete().eq("id",id);
+    if(error)return err("삭제 실패: "+error.message);
+    closeModal();toast("삭제했어요");await loadRoster();render();
+  };
+}
+function memCsv(){
+  const cols=[...MEM_FIELDS.filter(([k])=>k!=="sort"),["_lap","노트북"]];
+  const lines=[cols.map(c=>c[1]),...memFiltered().map(m=>cols.map(([k])=>k==="_lap"?lap(m):m[k]||""))].map(r=>r.map(v=>'"'+String(v).replace(/"/g,'""')+'"').join(","));
+  const a=document.createElement("a");a.href=URL.createObjectURL(new Blob(["﻿"+lines.join("\r\n")],{type:"text/csv"}));
+  a.download=`팀명단_${today()}.csv`;a.click();
+}
 
 /* ---------- 직원 화면 ---------- */
 function renderStaff(){
@@ -287,7 +413,7 @@ function renderStaff(){
   }else{
     h+=myRep.length?myRep.map(r=>repCard(r,false)).join(""):`<div class="empty"><div class="big">남긴 신고가 없어요</div>장비에 문제가 있으면 '내 장비'에서 신고해주세요.</div>`;
   }
-  $("appView").innerHTML=h;
+  $("sec").innerHTML=h;
 }
 function repCard(r,admin){
   return `<div class="ticket"><div class="ticket-top"><div>
@@ -332,7 +458,7 @@ function renderAdmin(){
     const list=reports.filter(r=>repFilter==="전체"||r.status===repFilter);
     h+=`<div class="filters"><select id="repSel">${["접수","처리완료","전체"].map(s=>`<option ${repFilter===s?"selected":""}>${s}</option>`).join("")}</select></div>`;
     h+=list.length?list.map(r=>repCard(r,true)).join(""):'<div class="empty"><div class="big">신고가 없어요</div>직원이 고장·반납·분실을 신고하면 여기에 모여요.</div>';
-    $("appView").innerHTML=h;$("repSel").onchange=e=>{repFilter=e.target.value;render();};return;
+    $("sec").innerHTML=h;$("repSel").onchange=e=>{repFilter=e.target.value;render();};return;
   }
   const cnt={};all.forEach(d=>cnt[d.state]=(cnt[d.state]||0)+1);
   h+=`<div class="filters"><select id="stSel"><option value="">전체 상태 (${all.length})</option>
@@ -350,7 +476,7 @@ function renderAdmin(){
   if(lost.length)items.push(`<b>행방 확인 ${lost.length}대:</b> ${lost.map(d=>esc(d.asset_no)).join(", ")}`);
   if(multiL.length)items.push(`<b>한 사람이 2대 이상 사용중:</b> ${multiL.map(([e,v])=>`${esc(e.split("@")[0])} → ${v.map(esc).join(", ")}`).join(" / ")}`);
   if(items.length)h+=`<div class="notice">⚠️ <b>확인이 필요한 곳</b><ul>${items.map(i=>`<li>${i}</li>`).join("")}</ul></div>`;
-  $("appView").innerHTML=h;renderRows();
+  $("sec").innerHTML=h;renderRows();
   $("q").oninput=e=>{q=e.target.value.trim();renderRows();};
   $("stSel").onchange=e=>{stateFilter=e.target.value;renderRows();};
   $("addBtn").onclick=()=>openEdit(null);
@@ -460,8 +586,11 @@ function modal(html,small){$("modalRoot").innerHTML=`<div class="ov" id="mbg"><d
 function closeModal(){$("modalRoot").innerHTML="";}
 document.addEventListener("click",e=>{
   if(e.target.id==="mbg"||e.target.closest("[data-close]"))return closeModal();
-  const t=e.target.closest("[data-tab],[data-stab],[data-jump],[data-edit],[data-report],[data-resolve]");if(!t)return;
-  if(t.dataset.tab){tab=t.dataset.tab;stateFilter="";q="";render();}
+  if(e.target.closest("[data-stop]"))return;
+  const t=e.target.closest("[data-sec],[data-mem],[data-tab],[data-stab],[data-jump],[data-edit],[data-report],[data-resolve]");if(!t)return;
+  if(t.dataset.sec){section=t.dataset.sec;render();}
+  else if(t.dataset.mem)openMember(+t.dataset.mem);
+  else if(t.dataset.tab){tab=t.dataset.tab;stateFilter="";q="";render();}
   else if(t.dataset.stab){staffTab=t.dataset.stab;render();}
   else if(t.dataset.jump){if(tab==="reports")tab="laptop";stateFilter=t.dataset.jump;q="";render();}
   else if(t.dataset.edit){closeModal();openEdit(+t.dataset.edit);}
